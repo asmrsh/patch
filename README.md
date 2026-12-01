@@ -1,0 +1,22 @@
+# `patch`
+
+Zero-overhead runtime hot-switch library for x86_64 Linux in **100% pure GAS assembly** (zero libc). Dynamically rewrites 5-byte canonical NOP slots (`0f 1f 44 00 00`) into `jmp rel32` (`e9 <rel32>`) and back with cross-page `mprotect`, CPU pipeline serialization (`mfence` + `cpuid`), and strict W^X restoration.
+
+## API (`include/patch.inc`)
+
+| Symbol | SysV ABI Signature | Description |
+| --- | --- | --- |
+| `PATCH_SLOT label` | GAS macro | Emits a 5-byte canonical NOP slot on the hot path |
+| `patch_init` | `(rdi=slot, rsi=site, rdx=target) -> rax` | Snapshots original 5 bytes & encodes `jmp rel32` |
+| `patch_enable` | `(rdi=slot) -> rax` | Patches slot to `jmp target`, serializes, restores RX |
+| `patch_disable` | `(rdi=slot) -> rax` | Restores original 5 NOP bytes, serializes, restores RX |
+| `patch_is_enabled` | `(rdi=slot) -> rax` | Returns `1` if active, `0` otherwise |
+
+## Build & Test
+
+```sh
+asmr build
+as -I include tests/test_patch.s -o build/test_patch.o
+ld -nostdlib -static build/test_patch.o build/libpatch.a -o build/test_patch
+./build/test_patch
+```

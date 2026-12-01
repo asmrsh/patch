@@ -1,0 +1,14 @@
+[package]
+name = "patch"
+version = "0.1.0"
+kind = "lib"
+arch = ["x86_64"]
+os = ["linux"]
+abi = "sysv"
+assembler = "gas"
+symbol_prefix = "patch_"
+license = "MIT"
+repository = "https://github.com/asmrsh/patch"
+description = "Zero-overhead runtime hot-switch (dynamic nop/jmp code patching) library in pure x86_64 Linux GAS assembly"
+
+[dependencies]
