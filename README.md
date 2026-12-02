@@ -20,3 +20,7 @@ as -I include tests/test_patch.s -o build/test_patch.o
 ld -nostdlib -static build/test_patch.o build/libpatch.a -o build/test_patch
 ./build/test_patch
 ```
+
+## Documentation
+
+[Project documentation](https://asmrsh.github.io/patch/) is generated from the package manifest and assembly source. Run `asmr docs` to open the same reference locally.
