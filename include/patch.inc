@@ -1,6 +1,8 @@
 .ifndef PATCH_INC
 .equ PATCH_INC, 1
 
+.include "gas-macros/nop.inc"
+
 # patch — Zero-overhead runtime hot-switch library (System V AMD64 ABI)
 # PatchSlot struct size: 32 bytes (align 8)
 .equ PATCH_SLOT_SIZE, 32
@@ -9,7 +11,7 @@
 # Patched at runtime to `jmp rel32` (0xe9 <rel32>) and restored cleanly.
 .macro PATCH_SLOT label
 \label:
-    .byte 0x0f, 0x1f, 0x44, 0x00, 0x00
+    gas_nop5
 .endm
 
 # External symbols (linked via build/libpatch.a or .asmr/lib/libpatch.a):

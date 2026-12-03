@@ -1,11 +1,13 @@
 .ifndef PATCH_PATCH_INC
 .equ PATCH_PATCH_INC, 1
 
+.include "gas-macros/nop.inc"
+
 .equ PATCH_SLOT_SIZE, 32
 
 .macro PATCH_SLOT label
 \label:
-    .byte 0x0f, 0x1f, 0x44, 0x00, 0x00
+    gas_nop5
 .endm
 
 .endif

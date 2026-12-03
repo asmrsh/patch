@@ -16,7 +16,7 @@ Zero-overhead runtime hot-switch library for x86_64 Linux in **100% pure GAS ass
 
 ```sh
 asmr build
-as -I include tests/test_patch.s -o build/test_patch.o
+as -I include -I .asmr/include tests/test_patch.s -o build/test_patch.o
 ld -nostdlib -static build/test_patch.o build/libpatch.a -o build/test_patch
 ./build/test_patch
 ```
