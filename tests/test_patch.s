@@ -1,16 +1,13 @@
 # tests/test_patch.s — Verifies zero-overhead runtime hot-switch toggling,
 # state queries, W^X restoration, and 100 consecutive live switches.
 
+.include "gas-macros/text.inc"
 .include "patch.inc"
 
 .section .rodata
-msg_ok:
-    .ascii "✓ patch test passed: hot-path slot toggled 100x between NOP (10) and JMP (99) with W^X restored\n"
-.equ msg_ok_len, . - msg_ok
+gas_ascii_len msg_ok, "✓ patch test passed: hot-path slot toggled 100x between NOP (10) and JMP (99) with W^X restored\n"
 
-msg_fail:
-    .ascii "✗ patch test FAILED\n"
-.equ msg_fail_len, . - msg_fail
+gas_ascii_len msg_fail, "✗ patch test FAILED\n"
 
 .section .bss
 .align 8
