@@ -8,6 +8,8 @@
 #   +16 : patch_bytes (0xe9 + rel32 in low 5 bytes)
 #   +24 : enabled     (0 or 1)
 
+.include "gas-macros/elf.inc"
+
 .equ PATCH_SYS_MPROTECT, 10
 .equ PATCH_PROT_RX,      5        # PROT_READ | PROT_EXEC
 .equ PATCH_PROT_RWX,     7        # PROT_READ | PROT_WRITE | PROT_EXEC
@@ -76,6 +78,7 @@ patch_apply_5:
 # ============================================================================
 # patch_init(rdi=slot, rsi=site_addr, rdx=target_addr) -> rax = 0 ok, -1 range err
 # ============================================================================
+.gas_comdat patch_init
 .globl patch_init
 patch_init:
     # rel = target_addr - (site_addr + 5)
@@ -114,48 +117,53 @@ patch_init:
 # ============================================================================
 # patch_enable(rdi=slot) -> rax = 0 ok, <0 error
 # ============================================================================
+.gas_comdat patch_enable
 .globl patch_enable
 patch_enable:
-    pushq %r12
-    movq  %rdi, %r12
-    cmpq  $0, 24(%r12)
-    jne   .Lpe_already
-    movq  0(%r12), %rdi
-    leaq  16(%r12), %rsi
-    call  patch_apply_5
-    testq %rax, %rax
-    js    .Lpe_ret
-    movq  $1, 24(%r12)
-.Lpe_already:
-    xorq  %rax, %rax
-.Lpe_ret:
-    popq  %r12
-    ret
+    movl  $1, %esi
+    jmp   patch_set
 
-# ============================================================================
 # patch_disable(rdi=slot) -> rax = 0 ok, <0 error
-# ============================================================================
+.gas_comdat patch_disable
 .globl patch_disable
 patch_disable:
+    xorl  %esi, %esi
+    jmp   patch_set
+
+.section .text
+# Apply the original or patched bytes, then commit the new state.
+patch_set:
+    xorl  %eax, %eax
+    cmpq  $0, 24(%rdi)
+    setne %al
+    cmpq  %rsi, %rax
+    je    .Lps_done
+
+    pushq %rbx
     pushq %r12
+    subq  $8, %rsp
     movq  %rdi, %r12
-    cmpq  $0, 24(%r12)
-    je    .Lpd_already
+    movq  %rsi, %rbx
+    leaq  8(%r12,%rbx,8), %rsi
     movq  0(%r12), %rdi
-    leaq  8(%r12), %rsi
     call  patch_apply_5
     testq %rax, %rax
-    js    .Lpd_ret
-    movq  $0, 24(%r12)
-.Lpd_already:
-    xorq  %rax, %rax
-.Lpd_ret:
+    js    .Lps_return
+    movq  %rbx, 24(%r12)
+    xorl  %eax, %eax
+.Lps_return:
+    addq  $8, %rsp
     popq  %r12
+    popq  %rbx
+    ret
+.Lps_done:
+    xorl  %eax, %eax
     ret
 
 # ============================================================================
 # patch_is_enabled(rdi=slot) -> rax = 0 or 1
 # ============================================================================
+.gas_comdat patch_is_enabled
 .globl patch_is_enabled
 patch_is_enabled:
     movq  24(%rdi), %rax
