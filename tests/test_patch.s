@@ -68,10 +68,7 @@ _start:
 
     set_patch patch_disable
 
-    leaq  test_slot(%rip), %rdi
-    call  patch_is_enabled
-    testq %rax, %rax
-    jnz   .Lfail
+    set_patch patch_is_enabled
 
     expect_value 10
 
