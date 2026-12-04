@@ -3,6 +3,8 @@
 
 .include "gas-macros/text.inc"
 .include "patch.inc"
+.include "asmr-reuse/std/std_write.inc"
+.include "asmr-reuse/std/std_exit.inc"
 
 .section .rodata
 gas_ascii_len msg_ok, "✓ patch test passed: hot-path slot toggled 100x between NOP (10) and JMP (99) with W^X restored\n"
@@ -76,21 +78,9 @@ _start:
     decq  %r12
     jnz   .Lloop
 
-    movq  $1, %rax
-    movq  $1, %rdi
-    leaq  msg_ok(%rip), %rsi
-    movq  $msg_ok_len, %rdx
-    syscall
-    movq  $60, %rax
-    xorq  %rdi, %rdi
-    syscall
+    std_write $1, msg_ok, $msg_ok_len
+    std_exit $0
 
 .Lfail:
-    movq  $1, %rax
-    movq  $2, %rdi
-    leaq  msg_fail(%rip), %rsi
-    movq  $msg_fail_len, %rdx
-    syscall
-    movq  $60, %rax
-    movq  $1, %rdi
-    syscall
+    std_write $2, msg_fail, $msg_fail_len
+    std_exit $1
