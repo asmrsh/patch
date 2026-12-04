@@ -10,8 +10,8 @@
 
 .include "gas-macros/stack.inc"
 .include "gas-macros/elf.inc"
+.include "linux/syscall.inc"
 
-.equ PATCH_SYS_MPROTECT, 10
 .equ PATCH_PROT_RX,      5        # PROT_READ | PROT_EXEC
 .equ PATCH_PROT_RWX,     7        # PROT_READ | PROT_WRITE | PROT_EXEC
 
@@ -38,11 +38,7 @@ patch_apply_5:
 
 .Lpa_mprot_w:
     # mprotect(page_base, len, PROT_READ|PROT_WRITE|PROT_EXEC)
-    movq  $PATCH_SYS_MPROTECT, %rax
-    movq  %r14, %rdi
-    movq  %r15, %rsi
-    movq  $PATCH_PROT_RWX, %rdx
-    syscall
+    linux_syscall3 $LINUX_MPROTECT, %r14, %r15, $PATCH_PROT_RWX
     testq %rax, %rax
     js    .Lpa_ret
 
@@ -58,11 +54,7 @@ patch_apply_5:
     cpuid
 
     # Restore strict W^X: mprotect(page_base, len, PROT_READ|PROT_EXEC)
-    movq  $PATCH_SYS_MPROTECT, %rax
-    movq  %r14, %rdi
-    movq  %r15, %rsi
-    movq  $PATCH_PROT_RX, %rdx
-    syscall
+    linux_syscall3 $LINUX_MPROTECT, %r14, %r15, $PATCH_PROT_RX
 
 .Lpa_ret:
     gas_pop r15, r14, r13, r12, rbx
