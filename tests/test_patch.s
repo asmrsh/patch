@@ -16,6 +16,19 @@ test_slot:
 
 .section .text
 
+.macro set_patch operation
+    leaq  test_slot(%rip), %rdi
+    call  \operation
+    testq %rax, %rax
+    jnz   .Lfail
+.endm
+
+.macro expect_value expected
+    call  hot_compute
+    cmpq  $\expected, %rax
+    jne   .Lfail
+.endm
+
 # Hot-path function: 0 branches when disabled (executes single 5-byte NOP)
 hot_compute:
     PATCH_SLOT hot_site
@@ -29,9 +42,7 @@ hot_detour:
 .globl _start
 _start:
     # 1. Verify initial disabled behavior -> 10
-    call  hot_compute
-    cmpq  $10, %rax
-    jne   .Lfail
+    expect_value 10
 
     # 2. Initialize patch slot
     leaq  test_slot(%rip), %rdi
@@ -44,33 +55,23 @@ _start:
     # 3. Toggle 100 times in a loop and verify every transition
     movq  $100, %r12
 .Lloop:
-    leaq  test_slot(%rip), %rdi
-    call  patch_enable
-    testq %rax, %rax
-    jnz   .Lfail
+    set_patch patch_enable
 
     leaq  test_slot(%rip), %rdi
     call  patch_is_enabled
     cmpq  $1, %rax
     jne   .Lfail
 
-    call  hot_compute
-    cmpq  $99, %rax
-    jne   .Lfail
+    expect_value 99
 
-    leaq  test_slot(%rip), %rdi
-    call  patch_disable
-    testq %rax, %rax
-    jnz   .Lfail
+    set_patch patch_disable
 
     leaq  test_slot(%rip), %rdi
     call  patch_is_enabled
     testq %rax, %rax
     jnz   .Lfail
 
-    call  hot_compute
-    cmpq  $10, %rax
-    jne   .Lfail
+    expect_value 10
 
     decq  %r12
     jnz   .Lloop
