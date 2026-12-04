@@ -60,11 +60,12 @@ patch_apply_5:
     gas_pop r15, r14, r13, r12, rbx
     ret
 
+.globl patch_init, patch_enable, patch_disable, patch_is_enabled
+
 # ============================================================================
 # patch_init(rdi=slot, rsi=site_addr, rdx=target_addr) -> rax = 0 ok, -1 range err
 # ============================================================================
 .gas_comdat patch_init
-.globl patch_init
 patch_init:
     # rel = target_addr - (site_addr + 5)
     leaq  5(%rsi), %rcx
@@ -103,14 +104,12 @@ patch_init:
 # patch_enable(rdi=slot) -> rax = 0 ok, <0 error
 # ============================================================================
 .gas_comdat patch_enable
-.globl patch_enable
 patch_enable:
     movl  $1, %esi
     jmp   patch_set
 
 # patch_disable(rdi=slot) -> rax = 0 ok, <0 error
 .gas_comdat patch_disable
-.globl patch_disable
 patch_disable:
     xorl  %esi, %esi
     jmp   patch_set
@@ -147,7 +146,6 @@ patch_set:
 # patch_is_enabled(rdi=slot) -> rax = 0 or 1
 # ============================================================================
 .gas_comdat patch_is_enabled
-.globl patch_is_enabled
 patch_is_enabled:
     movq  24(%rdi), %rax
     ret
