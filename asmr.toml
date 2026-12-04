@@ -17,6 +17,7 @@ description = "Zero-overhead runtime hot-switch (dynamic nop/jmp code patching) 
 gas-macros = "0.1.9"
 
 [reuse]
+code_fingerprints = true
 constant_prefixes = ["PATCH_"]
 
 [reuse.includes]
