@@ -8,6 +8,7 @@
 #   +16 : patch_bytes (0xe9 + rel32 in low 5 bytes)
 #   +24 : enabled     (0 or 1)
 
+.include "gas-macros/stack.inc"
 .include "gas-macros/elf.inc"
 
 .equ PATCH_SYS_MPROTECT, 10
@@ -20,11 +21,7 @@
 # Internal helper: patch_apply_5(rdi=site_addr, rsi=src_5bytes_ptr) -> rax = 0 or <0
 # ============================================================================
 patch_apply_5:
-    pushq %rbx
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push rbx, r12, r13, r14, r15
 
     movq  %rdi, %r12            # site_addr
     movq  %rsi, %r13            # src_5bytes_ptr
@@ -68,11 +65,7 @@ patch_apply_5:
     syscall
 
 .Lpa_ret:
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
-    popq  %rbx
+    gas_pop r15, r14, r13, r12, rbx
     ret
 
 # ============================================================================
@@ -139,8 +132,7 @@ patch_set:
     cmpq  %rsi, %rax
     je    .Lps_done
 
-    pushq %rbx
-    pushq %r12
+    gas_push rbx, r12
     subq  $8, %rsp
     movq  %rdi, %r12
     movq  %rsi, %rbx
@@ -153,8 +145,7 @@ patch_set:
     xorl  %eax, %eax
 .Lps_return:
     addq  $8, %rsp
-    popq  %r12
-    popq  %rbx
+    gas_pop r12, rbx
     ret
 .Lps_done:
     xorl  %eax, %eax
